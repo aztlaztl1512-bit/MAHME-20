@@ -6,38 +6,33 @@
     <title>حقيبة القدرات (20) - أ/ عبدالعزيز الفيفي</title>
     <style>
         :root { 
-            --primary: #1a237e;   /* أزرق ملكي */
-            --secondary: #37474f; /* رمادي فحمي */
-            --accent: #ffab00;    /* ذهبي مشرق */
-            --bg: #f4f7f6; 
-            --white: #ffffff; 
-            --correct: #2e7d32;
-            --wrong: #c62828;
+            --primary: #1a237e; --secondary: #37474f; --accent: #ffab00; 
+            --bg: #f4f7f6; --white: #ffffff; --correct: #2e7d32; --wrong: #c62828;
         }
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; line-height: 1.7; color: #333; }
         .quiz-card { background: var(--white); width: 100%; max-width: 950px; border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border-top: 15px solid var(--primary); padding: 30px; position: relative; }
         .header { text-align: center; border-bottom: 2px solid #eee; margin-bottom: 25px; padding-bottom: 15px; }
-        .teacher-sig { color: var(--primary); font-weight: bold; font-size: 1.5rem; margin: 0; }
         
-        .timer-container { position: sticky; top: 10px; background: var(--wrong); color: white; padding: 10px 25px; border-radius: 50px; font-weight: bold; font-size: 1.1rem; display: inline-block; margin-bottom: 20px; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-        
+        .timer-container { background: var(--wrong); color: white; padding: 10px 25px; border-radius: 50px; font-weight: bold; font-size: 1.1rem; display: inline-block; margin-bottom: 20px; }
+        .timer-pulse { animation: pulse-animation 0.6s infinite alternate; }
+        @keyframes pulse-animation { from { transform: scale(1); } to { transform: scale(1.1); } }
+
         .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
         .option { padding: 18px; border: 2px solid #f0f0f0; border-radius: 15px; cursor: pointer; transition: 0.3s; font-weight: bold; background: #fafafa; font-size: 1.1rem; text-align: center; }
-        .option:hover { border-color: var(--primary); background: #fdf7ff; transform: translateY(-2px); }
-        
+        .option:hover { border-color: var(--primary); background: #fdf7ff; }
         .correct-opt { background: var(--correct) !important; color: white; border-color: var(--correct) !important; }
         .wrong-opt { background: var(--wrong) !important; color: white; border-color: var(--wrong) !important; }
         
-        .feedback-box { margin-top: 20px; padding: 20px; border-radius: 15px; background: #fffde7; border-right: 8px solid var(--accent); display: none; font-size: 1.05rem; box-shadow: inset 0 0 10px rgba(0,0,0,0.02); }
-        .btn { background: var(--secondary); color: white; padding: 16px 45px; border: none; border-radius: 12px; cursor: pointer; font-size: 1.2rem; font-weight: bold; transition: 0.3s; }
-        .btn:hover { background: var(--primary); transform: scale(1.02); }
+        .feedback-box { margin-top: 20px; padding: 20px; border-radius: 15px; background: #fffde7; border-right: 8px solid var(--accent); display: none; }
+        .btn { background: var(--secondary); color: white; padding: 16px 45px; border: none; border-radius: 12px; cursor: pointer; font-size: 1.2rem; font-weight: bold; }
+        .btn:hover { background: var(--primary); }
         
-        .result-table { width: 100%; border-collapse: collapse; margin-top: 25px; background: white; }
+        .result-table { width: 100%; border-collapse: collapse; margin-top: 25px; }
         .result-table th { background: var(--primary); color: white; padding: 12px; }
-        .result-table td { border: 1px solid #ddd; padding: 12px; text-align: center; font-size: 0.9rem; }
+        .result-table td { border: 1px solid #ddd; padding: 12px; text-align: center; }
         
         .hidden { display: none; }
-        .locked { text-align: center; color: red; margin-top: 100px; padding: 50px; border: 5px solid red; background: white; border-radius: 20px; }
+        .locked { text-align: center; color: red; padding: 50px; border: 5px solid red; background: white; border-radius: 20px; margin-top: 50px; }
     </style>
 </head>
 <body id="main-body">
@@ -49,154 +44,134 @@
     </div>
 
     <div id="start-page" style="text-align: center;">
-        <p style="font-size: 1.2rem; margin-bottom: 20px;">⏱️ 45 ثانية لكل سؤال | 📊 ملخص مراجعة ختامي | 💡 تحليل منطقي موسع</p>
-        <input type="text" id="studentNameInput" placeholder="أدخل اسمك الثلاثي" style="width: 75%; padding: 15px; border-radius: 10px; border: 2px solid #ccc; text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
+        <input type="text" id="studentNameInput" placeholder="أدخل اسمك الثلاثي لبدء التحدي..." style="width: 75%; padding: 15px; border-radius: 10px; border: 2px solid #ccc; text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
         <br><button class="btn" onclick="startQuizAction()">ابدأ الاختبار 🚀</button>
     </div>
 
     <div id="quiz-page" class="hidden">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
             <div id="progress-text" style="font-weight: bold; color: var(--primary);"></div>
-            <div class="timer-container">⏳ المتبقي: <span id="timer-val">45</span> ثانية</div>
+            <div id="timer-box" class="timer-container">⏳ المتبقي: <span id="timer-val">45</span> ثانية</div>
         </div>
         <div id="question-display" style="font-size: 1.8rem; text-align: center; margin: 25px 0; font-weight: 800; color: var(--primary); background: #f9f9f9; padding: 25px; border-radius: 20px; border: 1px solid #eee;"></div>
         <div id="options-container" class="options-grid"></div>
         <div id="feedback-display" class="feedback-box"></div>
-        <div style="text-align: center; margin-top: 30px;">
-            <button id="next-btn" class="btn hidden" onclick="loadNextQuestion()">السؤال التالي ⮕</button>
-        </div>
+        <div style="text-align: center; margin-top: 30px;"><button id="next-btn" class="btn hidden" onclick="loadNextQuestion()">السؤال التالي ⮕</button></div>
     </div>
 
     <div id="result-page" class="hidden">
-        <div style="text-align: center; padding: 30px; background: #e8eaf6; border-radius: 20px; border: 3px solid var(--primary); margin-bottom: 30px;">
-            <h2 id="score-display" style="color: var(--primary); margin:0; font-size: 2.5rem;"></h2>
-            <p id="student-greeting" style="font-size: 1.2rem; margin-top:10px;"></p>
+        <div style="text-align: center; padding: 30px; background: #e8eaf6; border-radius: 20px; border: 3px solid var(--primary);">
+            <h2 id="score-display"></h2>
+            <p id="final-student-name" style="font-size: 1.3rem; font-weight: bold;"></p>
         </div>
-        <h3 style="color: var(--secondary); border-right: 5px solid var(--accent); padding-right: 15px;">📊 تقرير المراجعة والتحليل المنطقي:</h3>
         <table class="result-table">
-            <thead>
-                <tr>
-                    <th>السؤال</th>
-                    <th>إجابتك</th>
-                    <th>الصحيحة</th>
-                    <th>التحليل المنطقي</th>
-                </tr>
-            </thead>
+            <thead><tr><th>السؤال</th><th>إجابتك</th><th>الصحيحة</th></tr></thead>
             <tbody id="summary-body"></tbody>
         </table>
-        <div style="text-align: center; margin-top: 40px;">
-            <p style="font-weight: bold; color: var(--primary);">✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</p>
-            <button class="btn" onclick="location.reload()">إعادة الاختبار</button>
-        </div>
+        <div style="text-align: center; margin-top: 30px;"><button class="btn" onclick="location.reload()">إعادة الاختبار 🔀</button></div>
     </div>
 </div>
 
 <script>
-    // حماية الحقوق الفكرية
+    // حماية الملكية الفكرية المنقحة
     (function protect() {
         const teacher = "عبد العزيز الفيفي";
         setInterval(() => {
             const auth = document.getElementById('author-name');
             if (!auth || !auth.innerText.includes(teacher)) {
-                document.getElementById('main-body').innerHTML = '<div class="locked"><h1>⚠️ خرق حماية الملكية</h1><p>هذا العمل ملك للأستاذ عبدالعزيز الفيفي. لا يمكن تشغيل الاختبار عند تعديل الحقوق.</p></div>';
+                document.getElementById('main-body').innerHTML = '<div class="locked"><h1>⚠️ تنبيه: تم تعديل حقوق الملكية!</h1><p>هذا الاختبار ملك للأستاذ عبدالعزيز الفيفي.</p></div>';
             }
-        }, 2000);
+        }, 3000);
     })();
 
-    const questionsPool = [
-        { q: "فلاح : منجل", c: "طبيب : مشراط", a: ["طبيب : مشراط", "جندي : خوذة", "نجار : باب", "خياط : قماش"], r: "<b>التحليل المنطقي:</b> العلاقة: صاحب المهنة وأداته؛ المنجل أداة الفلاح والمشراط (المشرط) أداة الطبيب." },
-        { q: "نحل : عسل", c: "بقر : حليب", a: ["بقر : حليب", "سمك : بحر", "نخل : رطب", "تمر : سكر"], r: "<b>التحليل المنطقي:</b> العلاقة: مصدر الإنتاج؛ النحل ينتج العسل والبقر ينتج الحليب." },
-        { q: "حب : عشق", c: "خوف : رعب", a: ["خوف : رعب", "حزن : فرح", "برد : شتاء", "غضب : حلم"], r: "<b>التحليل المنطقي:</b> العلاقة: تدرج في الشدة؛ العشق أشد من الحب، والرعب أشد من الخوف." },
-        { q: "قدم : حذاء", c: "رأس : قبعة", a: ["رأس : قبعة", "يد : خاتم", "عين : نظارة", "خصر : حزام"], r: "<b>التحليل المنطقي:</b> العلاقة: الإحاطة والوقاية؛ الحذاء يحيط بالقدم والقبعة تحيط بالرأس." },
-        { q: "شعر : قصيدة", c: "ورقة : كتاب", a: ["ورقة : كتاب", "مكتبة : قراءة", "فصل : مدرسة", "نجم : سماء"], r: "<b>التحليل المنطقي:</b> العلاقة: جزء من كل؛ الأبيات الشعرية تكون قصيدة، والورقة جزء من الكتاب." },
-        { q: "طائرة : طيار", c: "قطار : سائق", a: ["قطار : سائق", "سفينة : بحار", "خيل : فارس", "جيش : قائد"], r: "<b>التحليل المنطقي:</b> العلاقة: قيادة؛ الطيار يقود الطائرة والسائق يقود القطار." },
-        { q: "رمل : زجاج", c: "حديد : سيارة", a: ["حديد : سيارة", "خشب : كرسي", "ذهب : خاتم", "قطن : قماش"], r: "<b>التحليل المنطقي:</b> العلاقة: المادة الخام وما يُصنع منها؛ الزجاج يُصنع من الرمل والسيارة تُصنع من الحديد." },
-        { q: "سماء : نجوم", c: "حديقة : أزهار", a: ["حديقة : أزهار", "بحر : سمك", "مدينة : شوارع", "غابة : أشجار"], r: "<b>التحليل المنطقي:</b> العلاقة: مكانية (الاحتواء)؛ النجوم في السماء والأزهار في الحديقة." },
-        { q: "صداقة : وفاء", c: "قرابة : صلة", a: ["قرابة : صلة", "زواج : طلاق", "عمل : مال", "علم : فهم"], r: "<b>التحليل المنطقي:</b> العلاقة: التلازم والارتباط؛ الصداقة يلزمها وفاء والقرابة يلزمها صلة." },
-        { q: "غصن : شجرة", c: "منارة : مسجد", a: ["منارة : مسجد", "باب : منزل", "عجلة : سيارة", "نافذة : غرفة"], r: "<b>التحليل المنطقي:</b> العلاقة: جزء بارز من كل؛ الغصن جزء من الشجرة والمنارة جزء من المسجد." },
-        { q: "محراب : إمام", c: "منصة : خطيب", a: ["منصة : خطيب", "ميدان : جندي", "مستشفى : طبيب", "ملعب : لاعب"], r: "<b>التحليل المنطقي:</b> العلاقة: مكان وقوف الشخص؛ الإمام يقف في المحراب والخطيب يقف على المنصة." },
-        { q: "حرارة : انصهار", c: "برودة : تجمد", a: ["برودة : تجمد", "نار : حريق", "مطر : نمو", "سم : موت"], r: "<b>التحليل المنطقي:</b> العلاقة: سبب ونتيجة؛ الحرارة تسبب الانصهار والبرودة تسبب التجمد." },
-        { q: "بعوض : وباء", c: "سكين : جرح", a: ["سكين : جرح", "كتاب : علم", "شمس : نهار", "فرح : ضحك"], r: "<b>التحليل المنطقي:</b> العلاقة: الشيء وما يسببه؛ البعوض يسبب الوباء والسكين تسبب الجرح." },
-        { q: "فم : لسان", c: "غمد : سيف", a: ["غمد : سيف", "مكتبة : كتاب", "ظرف : رسالة", "قبر : ميت"], r: "<b>التحليل المنطقي:</b> العلاقة: وعاء ومحتواه؛ اللسان داخل الفم والسيف داخل الغمد." },
-        { q: "قلم : كتابة", c: "فرشاة : رسم", a: ["فرشاة : رسم", "مفتاح : قفل", "سكين : قطع", "مجهر : تكبير"], r: "<b>التحليل المنطقي:</b> العلاقة: أداة ووظيفتها؛ القلم للكتابة والفرشاة للرسم." }
+    const masterPool = [
+        { q: "فلاح : منجل", c: "طبيب : مشراط", a: ["طبيب : مشراط", "جندي : خوذة", "نجار : باب", "خياط : قماش"], r: "صاحب المهنة وأداته؛ المنجل للفلاح والمشراط للطبيب." },
+        { q: "نحل : عسل", c: "بقر : حليب", a: ["بقر : حليب", "سمك : بحر", "نخل : رطب", "تمر : سكر"], r: "علاقة مصدر الإنتاج؛ النحل ينتج العسل والبقر ينتج الحليب." },
+        { q: "حب : عشق", c: "خوف : رعب", a: ["خوف : رعب", "حزن : فرح", "برد : شتاء", "غضب : حلم"], r: "تدرج في الشدة؛ العشق أشد من الحب والرعب أشد من الخوف." },
+        { q: "قدم : حذاء", c: "رأس : قبعة", a: ["رأس : قبعة", "يد : خاتم", "عين : نظارة", "خصر : حزام"], r: "علاقة إحاطة ووقاية." },
+        { q: "شعر : قصيدة", c: "ورقة : كتاب", a: ["ورقة : كتاب", "فصل : مدرسة", "نجم : سماء", "غرفة : منزل"], r: "علاقة جزء من كل." },
+        { q: "طائرة : طيار", c: "قطار : سائق", a: ["قطار : سائق", "سفينة : بحار", "خيل : فارس", "جيش : قائد"], r: "علاقة قيادة." },
+        { q: "رمل : زجاج", c: "حديد : سيارة", a: ["حديد : سيارة", "خشب : كرسي", "ذهب : خاتم", "قطن : قماش"], r: "المادة الخام وما يصنع منها." },
+        { q: "سماء : نجوم", c: "حديقة : أزهار", a: ["حديقة : أزهار", "بحر : سمك", "غابة : أشجار", "مدينة : شوارع"], r: "مكانية (احتواء)." },
+        { q: "صداقة : وفاء", c: "قرابة : صلة", a: ["قرابة : صلة", "زواج : طلاق", "عمل : مال", "علم : فهم"], r: "علاقة تلازم." },
+        { q: "غصن : شجرة", c: "منارة : مسجد", a: ["منارة : مسجد", "باب : منزل", "عجلة : سيارة", "نافذة : غرفة"], r: "جزء بارز من كل." },
+        { q: "حرارة : انصهار", c: "برودة : تجمد", a: ["برودة : تجمد", "نار : حريق", "مطر : نمو", "سم : موت"], r: "سبب ونتيجة." },
+        { q: "بعوض : وباء", c: "سكين : جرح", a: ["سكين : جرح", "كتاب : علم", "شمس : نهار", "فرح : ضحك"], r: "الشيء وما يسببه." },
+        { q: "فم : لسان", c: "غمد : سيف", a: ["غمد : سيف", "مكتبة : كتاب", "ظرف : رسالة", "قبر : ميت"], r: "وعاء ومحتواه." },
+        { q: "قلم : كتابة", c: "فرشاة : رسم", a: ["فرشاة : رسم", "مفتاح : قفل", "سكين : قطع", "مجهر : تكبير"], r: "أداة ووظيفتها." },
+        { q: "ضجيج : صمم", c: "نور : عمى", a: ["نور : عمى", "برد : زكام", "تعب : نوم", "أكل : شبع"], r: "السبب وفقدان الحاسة." }
     ];
 
-    let currentIdx = 0, score = 0, timer, timeLeft = 45, logs = [];
+    let currentIdx = 0, score = 0, timer, timeLeft = 45, logs = [], activeQs = [], sName = "";
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
 
     function startQuizAction() {
-        const name = document.getElementById('studentNameInput').value;
-        if (!name.trim()) { alert("يرجى كتابة الاسم الثلاثي أولاً"); return; }
+        sName = document.getElementById('studentNameInput').value;
+        if (!sName.trim()) return alert("يرجى كتابة اسمك الثلاثي");
+        activeQs = shuffle([...masterPool]); // خلط الأسئلة
         document.getElementById('start-page').classList.add('hidden');
         document.getElementById('quiz-page').classList.remove('hidden');
-        document.getElementById('student-greeting').innerText = "أحسنت يا بطل: " + name;
         loadQuestion();
     }
 
     function startTimer() {
-        clearInterval(timer);
-        timeLeft = 45;
-        document.getElementById('timer-val').innerText = timeLeft;
+        clearInterval(timer); timeLeft = 45;
+        const tBox = document.getElementById('timer-box');
+        const tVal = document.getElementById('timer-val');
+        tBox.classList.remove('timer-pulse'); tVal.innerText = timeLeft;
         timer = setInterval(() => {
-            timeLeft--;
-            document.getElementById('timer-val').innerText = timeLeft;
+            timeLeft--; tVal.innerText = timeLeft;
+            if (timeLeft <= 5) tBox.classList.add('timer-pulse');
             if (timeLeft <= 0) { clearInterval(timer); handleAns(null, null); }
         }, 1000);
     }
 
     function loadQuestion() {
-        if (currentIdx >= questionsPool.length) { endQuiz(); return; }
-        const q = questionsPool[currentIdx];
-        document.getElementById('progress-text').innerText = `السؤال ${currentIdx + 1} من ${questionsPool.length}`;
+        if (currentIdx >= activeQs.length) return endQuiz();
+        const q = activeQs[currentIdx];
+        document.getElementById('progress-text').innerText = `سؤال ${currentIdx + 1} من ${activeQs.length}`;
         document.getElementById('question-display').innerText = q.q;
         document.getElementById('feedback-display').style.display = 'none';
         document.getElementById('next-btn').classList.add('hidden');
-        
-        const box = document.getElementById('options-container');
-        box.innerHTML = '';
-        [...q.a].sort(() => Math.random() - 0.5).forEach(opt => {
-            const div = document.createElement('div');
-            div.className = 'option';
-            div.innerText = opt;
-            div.onclick = () => handleAns(opt, div);
-            box.appendChild(div);
+        const box = document.getElementById('options-container'); box.innerHTML = '';
+        shuffle([...q.a]).forEach(opt => {
+            const div = document.createElement('div'); div.className = 'option'; div.innerText = opt;
+            div.onclick = () => handleAns(opt, div); box.appendChild(div);
         });
         startTimer();
     }
 
     function handleAns(sel, el) {
         clearInterval(timer);
-        const q = questionsPool[currentIdx];
+        const q = activeQs[currentIdx];
         const opts = document.querySelectorAll('.option');
         opts.forEach(o => o.onclick = null);
-
         let isCorrect = (sel === q.c);
-        if (isCorrect) {
-            if(el) el.classList.add('correct-opt');
-            score++;
-        } else {
-            if(el) el.classList.add('wrong-opt');
-            opts.forEach(o => { if(o.innerText === q.c) o.classList.add('correct-opt'); });
-        }
-
-        const fb = document.getElementById('feedback-display');
-        fb.style.display = 'block';
-        fb.innerHTML = `<strong>💡 التحليل المنطقي:</strong> ${q.r}<br><br><small>✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</small>`;
+        if (isCorrect) { if(el) el.classList.add('correct-opt'); score++; }
+        else { if(el) el.classList.add('wrong-opt'); opts.forEach(o => { if(o.innerText === q.c) o.classList.add('correct-opt'); }); }
+        document.getElementById('feedback-display').style.display = 'block';
+        document.getElementById('feedback-display').innerHTML = `<strong>💡 التحليل:</strong> ${q.r}`;
         document.getElementById('next-btn').classList.remove('hidden');
-        logs.push({ q: q.q, user: sel || "انتهى الوقت ⏰", correct: q.c, r: q.r });
+        logs.push({ q: q.q, user: sel || "انتهى الوقت", correct: q.c });
     }
 
-    function loadNextQuestion() {
-        currentIdx++;
-        loadQuestion();
-    }
+    function loadNextQuestion() { currentIdx++; loadQuestion(); }
 
     function endQuiz() {
         document.getElementById('quiz-page').classList.add('hidden');
         document.getElementById('result-page').classList.remove('hidden');
-        document.getElementById('score-display').innerText = `نتيجتك النهائية: ${score} من ${questionsPool.length}`;
+        document.getElementById('score-display').innerText = `نتيجتك: ${score} من ${activeQs.length}`;
+        document.getElementById('final-student-name').innerText = `بطل التحدي: ${sName}`;
         const tbody = document.getElementById('summary-body');
         logs.forEach(l => {
-            tbody.innerHTML += `<tr><td>${l.q}</td><td style="color:${l.user === l.correct ? 'green':'red'}">${l.user}</td><td style="color:green; font-weight:bold">${l.correct}</td><td style="text-align:right">${l.r}</td></tr>`;
+            tbody.innerHTML += `<tr><td>${l.q}</td><td style="color:${l.user === l.correct ? 'green':'red'}">${l.user}</td><td style="color:green; font-weight:bold">${l.correct}</td></tr>`;
         });
     }
 </script>
